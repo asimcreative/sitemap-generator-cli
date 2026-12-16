@@ -187,7 +187,7 @@ test('help, version and the bin script', async () => {
   assert.match(io.out, /sitemap-generator-cli validate <file\|url>/);
   const v = capture();
   await main(['-v'], v);
-  assert.equal(v.out, '1.0.0\n');
+  assert.equal(v.out, '1.0.1\n');
 
   const result = await new Promise((resolve) => {
     execFile(process.execPath, [BIN, site.base, '-r', '0', '-o', '-'], (error, stdout) => resolve({ code: error ? error.code : 0, stdout }));

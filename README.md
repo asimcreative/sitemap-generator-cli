@@ -8,7 +8,6 @@ robots.txt, without tracking parameters. Splits into a sitemap index past
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Tests: node:test](https://img.shields.io/badge/tests-node%3Atest-brightgreen)
 
 ```text
 $ sitemap-generator-cli http://localhost:8090/ --lastmod --robots-hint -o public/sitemap.xml
@@ -98,6 +97,12 @@ your laptop, a cron job or a deploy pipeline.
 - **Zero dependencies**: Node.js 20+ built-ins only.
 
 ## Install
+
+The package name is `@asimcreative/sitemap-generator-cli`; the command it
+installs is `sitemap-generator-cli`. It is not on the npm registry yet, so
+npm installs it straight from GitHub. This project is unrelated to the older
+`sitemap-generator-cli` package on npm: `npm install sitemap-generator-cli`
+gets that other project, not this one.
 
 Run it once without installing:
 
@@ -332,8 +337,11 @@ host: crawl production for the real sitemap.
 
 ### Use it as a library
 
+Install it into your project with
+`npm install github:asimcreative/sitemap-generator-cli`, then:
+
 ```js
-import { crawlSite, buildSitemaps, validateSitemap } from 'sitemap-generator-cli';
+import { crawlSite, buildSitemaps, validateSitemap } from '@asimcreative/sitemap-generator-cli';
 
 const result = await crawlSite({ url: 'https://example.com', lastmod: true, stripParams: ['sort'] });
 const { files, index } = buildSitemaps(result.entries, { baseUrl: 'https://example.com/' });
