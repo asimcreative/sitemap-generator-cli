@@ -59,3 +59,12 @@ test('retries 5xx responses', async () => {
   assert.equal(page.status, 200);
   assert.equal(attempts, 2);
 });
+
+test('describeError gives short single-line messages', async () => {
+  const { describeError } = await import('../src/http.js');
+  const wrap = (cause) => Object.assign(new TypeError('fetch failed'), { cause });
+  assert.equal(describeError(Object.assign(new Error('aborted'), { name: 'TimeoutError' }), 300), 'Timeout after 300 ms');
+  assert.equal(describeError(wrap(new AggregateError([Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' })]))), 'Connection refused');
+  assert.equal(describeError(wrap(Object.assign(new Error('wrong version number\nmore'), { code: 'ERR_SSL_WRONG_VERSION_NUMBER' }))), 'TLS handshake failed (is the site served over plain http?)');
+  assert.equal(describeError(wrap(Object.assign(new Error('x\ny'), { code: 'EPROTO' }))), 'EPROTO: x');
+});

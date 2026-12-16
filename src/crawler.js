@@ -6,7 +6,7 @@
 // canonical URL is crawled instead. Redirecting URLs are replaced by their
 // target.
 
-import { createHttp, DEFAULT_USER_AGENT, isHtml } from './http.js';
+import { createHttp, DEFAULT_USER_AGENT, isHtml, describeError } from './http.js';
 import { createLimiter } from './limiter.js';
 import { RobotsCache, productToken } from './robots.js';
 import { extractPageInfo, parseRobotsDirectives, canonicalFromLinkHeader } from './html.js';
@@ -40,7 +40,10 @@ function setup(options) {
   const http = createHttp({ userAgent: o.userAgent, timeout: o.timeout, retries: o.retries, retryDelay: o.retryDelay, headers: o.headers });
   const limit = createLimiter({ concurrency: o.concurrency, delay: o.delay });
   const robots = new RobotsCache({
-    fetchText: (url) => limit(() => http.fetchText(url)),
+    fetchText: (url) =>
+      limit(() => http.fetchText(url)).catch((err) => {
+        throw new Error(describeError(err, o.timeout));
+      }),
     userAgent: o.userAgent,
     // RFC 9309: if robots.txt cannot be fetched because of a server or
     // network error, assume everything is disallowed.
