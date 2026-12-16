@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-16
+
+### Changed
+
+- The package is renamed to `@asimcreative/sitemap-generator-cli`. The name
+  `sitemap-generator-cli` on npm belongs to an older, unrelated project, so
+  this one could never be published under it. The command is still
+  `sitemap-generator-cli`, and installing from GitHub works as before.
+- README: explains the package name, says the project is unrelated to the
+  older npm package, and shows the scoped name in the library example.
+- README: the static "tests" badge is removed; `npm test` is documented
+  under Development.
+
+### Added
+
+- `test/package.test.js`: checks the package and command names and that the
+  README's library import resolves.
+
 ## 1.0.0 - 2026-12-16
 
 First public release.
