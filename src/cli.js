@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, basename, join } from 'node:path';
+import { dirname, basename } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { crawlSite, verifyUrls, listUrls, DEFAULTS } from './crawler.js';
 import { buildSitemaps, CHANGEFREQS, MAX_URLS, formatPriority } from './sitemap.js';
@@ -371,7 +371,8 @@ export async function main(argv, io = {}) {
   const outputs = [...built.files, ...(built.index ? [{ ...built.index, isIndex: true }] : [])].map((file) => ({
     ...file,
     url: new URL(file.name, folder).href,
-    path: toStdout ? '-' : join(dirname(options.output), file.name),
+    // Keep the folder exactly as the user typed it, so messages match.
+    path: toStdout ? '-' : options.output.slice(0, options.output.length - filename.length) + file.name,
   }));
 
   let valid = true;
