@@ -43,7 +43,7 @@ test('paramMatcher is case-insensitive and anchored', () => {
 });
 
 test('parseUrlList skips comments, reports bad lines and dedupes', () => {
-  const text = '﻿# client site\nhttps://example.com/\n\nhttps://example.com/about?utm_source=x\nhttps://example.com/about\n/relative\nhttps://exa mple.com/\n';
+  const text = '\uFEFF# client site\nhttps://example.com/\n\nhttps://example.com/about?utm_source=x\nhttps://example.com/about\n/relative\nhttps://exa mple.com/\n';
   const { urls, errors } = parseUrlList(text);
   assert.deepEqual(urls, ['https://example.com/', 'https://example.com/about']);
   assert.deepEqual(errors.map((e) => e.line), [6, 7]);

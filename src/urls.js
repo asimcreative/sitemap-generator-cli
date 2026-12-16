@@ -96,7 +96,7 @@ export function parseUrlList(text, normalize = createNormalizer()) {
   const errors = [];
   const seen = new Set();
   String(text ?? '')
-    .replace(/^﻿/, '')
+    .replace(/^\uFEFF/, '')
     .split(/\r\n|\r|\n/)
     .forEach((rawLine, index) => {
       const line = rawLine.trim();
