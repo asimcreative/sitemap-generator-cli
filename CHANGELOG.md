@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## 1.0.0 - 2026-12-16
+
+First public release.
+
+### Added
+
+- CLI `sitemap-generator-cli <url>` that crawls a site (same origin, with
+  `--max-depth` and `--max-pages`) and writes `sitemap.xml`. A start URL
+  that redirects to another origin is followed.
+- Only indexable pages are listed: 2xx HTML responses without `noindex`
+  (meta robots or `X-Robots-Tag`) that are their own canonical URL
+  (`<link rel="canonical">` or the HTTP `Link` header). Canonical targets
+  are crawled, redirect targets replace redirecting URLs, and `nofollow`
+  pages are listed without following their links.
+- robots.txt support per RFC 9309 (user-agent groups, Allow/Disallow, `*`
+  and `$` patterns, longest match, Allow on ties, full disallow when
+  robots.txt fails with a 5xx or network error), `Crawl-delay`, and
+  `--ignore-robots`.
+- Query parameter rules: tracking parameters (`utm_*`, `gclid`, `fbclid`,
+  ...) are removed by default; `--strip-param <glob>`,
+  `--keep-tracking-params`, `--strip-all-params` and `--exclude <regex>`.
+- `--lastmod` from the `Last-Modified` header as a W3C datetime, plus
+  optional `--changefreq` and `--priority`.
+- Sitemap index output when a file would exceed 50,000 URLs or 50 MB
+  (52,428,800 bytes), with numbered parts and `--base-url` for their
+  location; `--max-urls` lowers the split point.
+- XML escaping of `&`, `<`, `>`, `"` and `'`, and removal of characters
+  that XML 1.0 forbids.
+- Validation of every written file, and a `validate <file|url>` command for
+  existing sitemaps and sitemap indexes (also `.gz`), with line numbers.
+- URL list mode (`--urls <file>`), as-is or with `--verify` to apply the
+  crawl rules.
+- `--robots-hint` to suggest the robots.txt `Sitemap:` line.
+- Polite crawling: concurrency limit, `--delay`, retries with backoff and
+  the User-Agent `sitemap-generator-cli/1.0 (+https://github.com/asimcreative/sitemap-generator-cli)`.
+- Text and `--json` summaries, `-o -` for stdout.
+- Exit codes: `0` success, `1` nothing to list or sitemap errors, `2` usage
+  or file errors.
+- Library API: `crawlSite`, `verifyUrls`, `listUrls`, `buildSitemaps`,
+  `validateSitemap`, `robotsHint` and helpers.
