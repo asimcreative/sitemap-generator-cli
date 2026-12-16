@@ -1,0 +1,12 @@
+# Sitemaps written while trying the tool in the project root
+/sitemap*.xml
+/urls.txt
+
+# Tooling
+node_modules/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

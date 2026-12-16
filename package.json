@@ -1,0 +1,49 @@
+{
+  "name": "sitemap-generator-cli",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI that crawls a website and builds a valid sitemap.xml (and sitemap index past 50,000 URLs or 50 MB), honouring canonical tags, noindex, robots.txt and query-parameter rules. Also builds from a URL list and validates existing sitemaps.",
+  "type": "module",
+  "bin": {
+    "sitemap-generator-cli": "bin/sitemap-generator-cli.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/sitemap-generator-cli.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "sitemap",
+    "sitemap.xml",
+    "sitemap-index",
+    "xml-sitemap",
+    "seo",
+    "crawler",
+    "robots.txt",
+    "canonical",
+    "noindex",
+    "cli"
+  ],
+  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "license": "MIT",
+  "homepage": "https://github.com/asimcreative/sitemap-generator-cli#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asimcreative/sitemap-generator-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asimcreative/sitemap-generator-cli/issues"
+  }
+}
