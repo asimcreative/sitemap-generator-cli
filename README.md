@@ -1,9 +1,6 @@
 # sitemap-generator-cli
 
-**Crawl any website and build a clean, valid `sitemap.xml` that lists only
-the pages search engines should index: canonical, indexable, allowed by
-robots.txt, without tracking parameters. Splits into a sitemap index past
-50,000 URLs or 50 MB, and validates what it writes.**
+**Crawl any website and build a clean, valid `sitemap.xml` that lists only the pages search engines should index: canonical, indexable, allowed by robots.txt, without tracking parameters. Splits into a sitemap index past 50,000 URLs or 50 MB, and validates what it writes.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
@@ -45,65 +42,31 @@ Add this line to http://localhost:8090/robots.txt:
 
 ## Why
 
-Plenty of sites have no sitemap at all: hand-built HTML sites, older PHP
-projects, static exports, custom Laravel apps, landing pages. Others have a
-plugin sitemap that lists the wrong things: tag archives marked `noindex`,
-paginated duplicates, redirected URLs, `?utm_source=` copies or pages blocked
-by robots.txt. Search consoles then report "Submitted URL marked noindex" or
-"Duplicate without user-selected canonical" for pages you never meant to
-submit.
+Plenty of sites have no sitemap at all: hand-built HTML sites, older PHP projects, static exports, custom Laravel apps, landing pages. Others have a plugin sitemap that lists the wrong things: tag archives marked `noindex`, paginated duplicates, redirected URLs, `?utm_source=` copies or pages blocked by robots.txt. Search consoles then report "Submitted URL marked noindex" or "Duplicate without user-selected canonical" for pages you never meant to submit.
 
-This tool crawls the site like a search engine would and only lists what a
-search engine should index. One command, no dependencies, the same output on
-your laptop, a cron job or a deploy pipeline.
+This tool crawls the site like a search engine would and only lists what a search engine should index. One command, no dependencies, the same output on your laptop, a cron job or a deploy pipeline.
 
 ## Features
 
-- **Crawls one site** from a start URL, same origin only, with
-  `--max-depth` and `--max-pages`. If the start URL redirects (http to https,
-  bare domain to `www`), the crawl follows.
+- **Crawls one site** from a start URL, same origin only, with `--max-depth` and `--max-pages`. If the start URL redirects (http to https, bare domain to `www`), the crawl follows.
 - **Lists only indexable pages**: 2xx responses with HTML content.
-  - `<meta name="robots" content="noindex">` and `X-Robots-Tag: noindex`
-    pages are left out (directives for other bots, such as `googlebot:`, are
-    ignored). `nofollow` pages are listed, but their links are not followed.
-  - **Canonical tags**: a page whose `<link rel="canonical">` (or HTTP
-    `Link: <...>; rel="canonical"`) points to another URL is left out and the
-    canonical URL is crawled instead. A canonical on another site leaves the
-    page out.
+  - `<meta name="robots" content="noindex">` and `X-Robots-Tag: noindex` pages are left out (directives for other bots, such as `googlebot:`, are ignored). `nofollow` pages are listed, but their links are not followed.
+  - **Canonical tags**: a page whose `<link rel="canonical">` (or HTTP `Link: <...>; rel="canonical"`) points to another URL is left out and the canonical URL is crawled instead. A canonical on another site leaves the page out.
   - **Redirects**: the redirecting URL is left out, the target is listed.
-  - **robots.txt** is obeyed by default ([RFC 9309](https://www.rfc-editor.org/rfc/rfc9309):
-    user-agent groups, Allow/Disallow, `*` and `$`, longest match wins), and
-    `Crawl-delay` is honoured.
-- **Query parameters**: `utm_*`, `gclid`, `fbclid`, `msclkid` and other
-  tracking parameters are removed by default. Remove more with
-  `--strip-param 'sort'` or `--strip-param 'filter_*'`, or drop all query
-  strings with `--strip-all-params`. `--exclude <regex>` leaves URLs out
-  entirely.
-- **`<lastmod>`** from the `Last-Modified` header with `--lastmod`, written
-  as a W3C datetime. Optional `--changefreq` and `--priority`.
-- **Protocol limits**: more than 50,000 URLs or 50 MB (uncompressed) and the
-  output becomes a sitemap index plus `sitemap-1.xml`, `sitemap-2.xml`, ...
-  `--max-urls` lowers the split point.
-- **Correct XML**: UTF-8, `&`, `<`, `>`, `"` and `'` escaped, characters that
-  XML 1.0 forbids removed.
-- **Validates its own output** and any existing sitemap
-  (`sitemap-generator-cli validate sitemap.xml`, a `.gz` file or a URL), with
-  line numbers.
-- **URL list mode**: build from a text file of URLs, as-is or with
-  `--verify` to apply the same rules.
-- **robots.txt hint**: `--robots-hint` prints the `Sitemap:` line to add, or
-  confirms it is already there.
-- **Polite**: concurrency limit, `--delay`, retries with backoff and the
-  User-Agent `sitemap-generator-cli/1.0 (+https://github.com/asimcreative/sitemap-generator-cli)`.
+  - **robots.txt** is obeyed by default ([RFC 9309](https://www.rfc-editor.org/rfc/rfc9309): user-agent groups, Allow/Disallow, `*` and `$`, longest match wins), and `Crawl-delay` is honoured.
+- **Query parameters**: `utm_*`, `gclid`, `fbclid`, `msclkid` and other tracking parameters are removed by default. Remove more with `--strip-param 'sort'` or `--strip-param 'filter_*'`, or drop all query strings with `--strip-all-params`. `--exclude <regex>` leaves URLs out entirely.
+- **`<lastmod>`** from the `Last-Modified` header with `--lastmod`, written as a W3C datetime. Optional `--changefreq` and `--priority`.
+- **Protocol limits**: more than 50,000 URLs or 50 MB (uncompressed) and the output becomes a sitemap index plus `sitemap-1.xml`, `sitemap-2.xml`, ... `--max-urls` lowers the split point.
+- **Correct XML**: UTF-8, `&`, `<`, `>`, `"` and `'` escaped, characters that XML 1.0 forbids removed.
+- **Validates its own output** and any existing sitemap (`sitemap-generator-cli validate sitemap.xml`, a `.gz` file or a URL), with line numbers.
+- **URL list mode**: build from a text file of URLs, as-is or with `--verify` to apply the same rules.
+- **robots.txt hint**: `--robots-hint` prints the `Sitemap:` line to add, or confirms it is already there.
+- **Polite**: concurrency limit, `--delay`, retries with backoff and the User-Agent `sitemap-generator-cli/1.0 (+https://github.com/asimcreative/sitemap-generator-cli)`.
 - **Zero dependencies**: Node.js 20+ built-ins only.
 
 ## Install
 
-The package name is `@asimcreative/sitemap-generator-cli`; the command it
-installs is `sitemap-generator-cli`. It is not on the npm registry yet, so
-npm installs it straight from GitHub. This project is unrelated to the older
-`sitemap-generator-cli` package on npm: `npm install sitemap-generator-cli`
-gets that other project, not this one.
+The package name is `@asimcreative/sitemap-generator-cli`; the command it installs is `sitemap-generator-cli`. It is not on the npm registry yet, so npm installs it straight from GitHub. This project is unrelated to the older `sitemap-generator-cli` package on npm: `npm install sitemap-generator-cli` gets that other project, not this one.
 
 Run it once without installing:
 
@@ -169,9 +132,7 @@ Excluded URLs:
 
 ### Large sites: sitemap index
 
-When the URLs do not fit in one file (50,000 URLs or 50 MB), the file named
-by `--output` becomes a sitemap index and the URLs go into numbered parts
-next to it. With `--max-urls 4` on the demo site:
+When the URLs do not fit in one file (50,000 URLs or 50 MB), the file named by `--output` becomes a sitemap index and the URLs go into numbered parts next to it. With `--max-urls 4` on the demo site:
 
 ```text
 $ sitemap-generator-cli http://localhost:8090 --max-urls 4 -o out/sitemap.xml
@@ -200,8 +161,7 @@ Validation passed
 </sitemapindex>
 ```
 
-The `<loc>` of each part assumes the files are served from the site root.
-If they live elsewhere, say where with `--base-url https://example.com/sitemaps/`.
+The `<loc>` of each part assumes the files are served from the site root. If they live elsewhere, say where with `--base-url https://example.com/sitemaps/`.
 
 ### From a URL list
 
@@ -220,8 +180,7 @@ sitemap-generator-cli --urls urls.txt -o sitemap.xml
 sitemap-generator-cli --urls urls.txt --verify --lastmod
 ```
 
-Tracking parameters are stripped and duplicates removed in both cases.
-`--lastmod` turns on `--verify`, because the header has to be fetched.
+Tracking parameters are stripped and duplicates removed in both cases. `--lastmod` turns on `--verify`, because the header has to be fetched.
 
 ### Validate an existing sitemap
 
@@ -235,13 +194,7 @@ bad.xml: urlset with 2 URLs, 284 B
 Invalid (3 errors, 1 warning)
 ```
 
-Checks: well-formed XML, UTF-8, the sitemaps.org namespace, `<urlset>` or
-`<sitemapindex>` root, one `<loc>` per entry, absolute http(s) URLs shorter
-than 2,048 characters, W3C datetimes, `changefreq` and `priority` values,
-50,000 entries and 50 MB per file, duplicates, and (with `--location` or a
-URL target) URLs outside the folder the sitemap is served from. Extension
-elements with a prefix (`image:image`, `xhtml:link`, `news:news`) are
-allowed. `.gz` files are read directly.
+Checks: well-formed XML, UTF-8, the sitemaps.org namespace, `<urlset>` or `<sitemapindex>` root, one `<loc>` per entry, absolute http(s) URLs shorter than 2,048 characters, W3C datetimes, `changefreq` and `priority` values, 50,000 entries and 50 MB per file, duplicates, and (with `--location` or a URL target) URLs outside the folder the sitemap is served from. Extension elements with a prefix (`image:image`, `xhtml:link`, `news:news`) are allowed. `.gz` files are read directly.
 
 ## Options
 
@@ -274,9 +227,7 @@ allowed. `.gz` files are read directly.
 | `--location <url>` | | `validate` only: URL the file is served from. |
 | `-h, --help` / `-v, --version` | | Help and version. |
 
-Google ignores `<changefreq>` and `<priority>`, and only trusts `<lastmod>`
-when it is accurate, which is why `--lastmod` reads the server's own header
-instead of using today's date.
+Google ignores `<changefreq>` and `<priority>`, and only trusts `<lastmod>` when it is accurate, which is why `--lastmod` reads the server's own header instead of using today's date.
 
 ## Recipes
 
@@ -287,8 +238,7 @@ instead of using today's date.
 30 2 * * *  cd /home/user && npx -y github:asimcreative/sitemap-generator-cli https://example.com --lastmod -o public_html/sitemap.xml > /dev/null
 ```
 
-Writing to a temporary file first and moving it into place avoids serving a
-half-written file if the crawl is interrupted:
+Writing to a temporary file first and moving it into place avoids serving a half-written file if the crawl is interrupted:
 
 ```bash
 sitemap-generator-cli https://example.com --lastmod -o /tmp/sm/sitemap.xml && mv /tmp/sm/sitemap*.xml public_html/
@@ -332,14 +282,11 @@ sitemap-generator-cli https://staging.example.com --ignore-robots \
   -H "Authorization: Basic $(printf 'user:password' | base64)"
 ```
 
-Staging sites often block everything in robots.txt, so `--ignore-robots`
-is needed there. Note that the `<loc>` values still point at the staging
-host: crawl production for the real sitemap.
+Staging sites often block everything in robots.txt, so `--ignore-robots` is needed there. Note that the `<loc>` values still point at the staging host: crawl production for the real sitemap.
 
 ### Use it as a library
 
-Install it into your project with
-`npm install github:asimcreative/sitemap-generator-cli`, then:
+Install it into your project with `npm install github:asimcreative/sitemap-generator-cli`, then:
 
 ```js
 import { crawlSite, buildSitemaps, validateSitemap } from '@asimcreative/sitemap-generator-cli';
@@ -359,39 +306,22 @@ console.log(result.excluded, validateSitemap(files[0].xml));
 
 ## Troubleshooting
 
-**"robots.txt could not be fetched (HTTP 503)" and nothing is listed.** RFC
-9309 tells crawlers to treat a site whose robots.txt fails with a server or
-network error as fully disallowed. Fix robots.txt, or use `--ignore-robots`
-on your own site.
+**"robots.txt could not be fetched (HTTP 503)" and nothing is listed.** RFC 9309 tells crawlers to treat a site whose robots.txt fails with a server or network error as fully disallowed. Fix robots.txt, or use `--ignore-robots` on your own site.
 
-**Pages are missing.** Run with `--verbose` and look for the URL in the
-excluded list. Common reasons: `noindex` from an SEO plugin setting,
-a canonical pointing to another URL, robots.txt rules, or the page is only
-linked from JavaScript (pages are not rendered, so links must be in the
-HTML). Raise `--max-depth` or `--max-pages` for deep sites.
+**Pages are missing.** Run with `--verbose` and look for the URL in the excluded list. Common reasons: `noindex` from an SEO plugin setting, a canonical pointing to another URL, robots.txt rules, or the page is only linked from JavaScript (pages are not rendered, so links must be in the HTML). Raise `--max-depth` or `--max-pages` for deep sites.
 
-**Paginated or filtered duplicates are listed.** Strip the parameters
-(`--strip-param page` only if those pages really are duplicates) or
-exclude them (`-e '[?&]orderby='`). Better still, add canonical tags on the
-site.
+**Paginated or filtered duplicates are listed.** Strip the parameters (`--strip-param page` only if those pages really are duplicates) or exclude them (`-e '[?&]orderby='`). Better still, add canonical tags on the site.
 
-**URLs from another host show a warning in validation.** Search engines only
-accept URLs on the same host as the sitemap, unless the other host's
-robots.txt points to it. Build one sitemap per host.
+**URLs from another host show a warning in validation.** Search engines only accept URLs on the same host as the sitemap, unless the other host's robots.txt points to it. Build one sitemap per host.
 
-**The crawl is slow.** robots.txt may set a `Crawl-delay` (shown with
-`--verbose`). Otherwise raise `-c` on servers that can take it.
+**The crawl is slow.** robots.txt may set a `Crawl-delay` (shown with `--verbose`). Otherwise raise `-c` on servers that can take it.
 
 ## Limits
 
-- HTML is read as text and not rendered, so JavaScript-only navigation is
-  not discovered. Use `--urls` with a list from your CMS or router for those
-  sites.
+- HTML is read as text and not rendered, so JavaScript-only navigation is not discovered. Use `--urls` with a list from your CMS or router for those sites.
 - Only HTML pages are listed. PDFs and other files are reported as excluded.
-- Image, video, news and hreflang extensions are not written (they are
-  accepted by the validator).
+- Image, video, news and hreflang extensions are not written (they are accepted by the validator).
 
 ## License
 
-[MIT](LICENSE) © 2026 Muhammad Asim Saleem. Made in Karachi by
-[asimsaleem.dev](https://www.asimsaleem.dev).
+[MIT](LICENSE) © 2026 Muhammad Asim Saleem. Made in Karachi by [asimsaleem.dev](https://www.asimsaleem.dev).
