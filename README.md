@@ -1,44 +1,54 @@
-# sitemap-generator-cli
+# sitemap-generator-cli: free sitemap.xml generator and validator for any website
 
-**Crawl any website and build a clean, valid `sitemap.xml` that lists only the pages search engines should index: canonical, indexable, allowed by robots.txt, without tracking parameters. Splits into a sitemap index past 50,000 URLs or 50 MB, and validates what it writes.**
+sitemap-generator-cli is a free, open-source command-line sitemap generator for developers and site owners that crawls a website and writes a clean, valid `sitemap.xml` listing only the pages search engines should index: canonical, indexable, allowed by robots.txt and without tracking parameters. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
+
+```bash
+npx github:asimcreative/sitemap-generator-cli https://example.com
+```
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![CI](https://github.com/asimcreative/sitemap-generator-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/sitemap-generator-cli/actions/workflows/ci.yml)
 
+It splits the output into a sitemap index past 50,000 URLs or 50 MB, and validates every file it writes. It can also check an existing sitemap.
+
+## Sample output
+
+A crawl of a small test site served on localhost, with a redirect, a canonical duplicate, two `noindex` pages, a PDF and a path blocked by robots.txt:
+
 ```text
-$ sitemap-generator-cli http://localhost:8090/ --lastmod --robots-hint -o public/sitemap.xml
-Crawled http://localhost:8090/ in 0.7s: 14 pages fetched
-Included 9 URLs, excluded 6:
+$ sitemap-generator-cli http://localhost:8980/ --lastmod --robots-hint -o public/sitemap.xml
+Crawled http://localhost:8980/ in 0.5s: 13 pages fetched
+Included 8 URLs, excluded 6:
       2  noindex
       1  canonical points elsewhere
       1  blocked by robots.txt
       1  not HTML
       1  redirect
-Wrote public/sitemap.xml (9 URLs, 1.1 KB)
+Wrote public/sitemap.xml (8 URLs, 1014 B)
 Validation passed
 
-Add this line to http://localhost:8090/robots.txt:
-  Sitemap: http://localhost:8090/sitemap.xml
+Add this line to http://localhost:8980/robots.txt:
+  Sitemap: http://localhost:8980/sitemap.xml
 ```
+
+The start of the `public/sitemap.xml` it wrote (the other six URLs are cut here):
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>http://localhost:8090/</loc>
+    <loc>http://localhost:8980/</loc>
     <lastmod>2026-12-14T09:00:00+00:00</lastmod>
   </url>
   <url>
-    <loc>http://localhost:8090/about/</loc>
+    <loc>http://localhost:8980/about/</loc>
     <lastmod>2026-12-14T09:00:00+00:00</lastmod>
   </url>
   ...
 </urlset>
 ```
-
-(Real output from a small demo site served on localhost.)
 
 ## Why
 
@@ -321,6 +331,32 @@ console.log(result.excluded, validateSitemap(files[0].xml));
 - HTML is read as text and not rendered, so JavaScript-only navigation is not discovered. Use `--urls` with a list from your CMS or router for those sites.
 - Only HTML pages are listed. PDFs and other files are reported as excluded.
 - Image, video, news and hreflang extensions are not written (they are accepted by the validator).
+
+## FAQ
+
+### Is sitemap-generator-cli free?
+
+Yes. It is open source under the MIT licence, and it has no paid tier, account or API key.
+
+### Which pages does it leave out of the sitemap?
+
+Pages marked `noindex` (meta tag or `X-Robots-Tag`), pages whose canonical URL points elsewhere, redirecting URLs, URLs blocked by robots.txt, non-HTML files and error responses. Run with `--verbose` to see each excluded URL and the reason.
+
+### Can it handle sites with more than 50,000 URLs?
+
+Yes. Past 50,000 URLs or 50 MB the output becomes a sitemap index with numbered `sitemap-1.xml`, `sitemap-2.xml` files, and `--max-urls` lowers the split point.
+
+### Does it work with JavaScript-rendered sites?
+
+Only partly. It reads the HTML without running JavaScript, so links added by JavaScript are not found; for those sites build the sitemap from a URL list with `--urls`.
+
+### Can I check an existing sitemap without crawling?
+
+Yes. `sitemap-generator-cli validate sitemap.xml` checks a local file, a `.gz` file or a URL and reports errors and warnings with line numbers.
+
+### What do I need to run it?
+
+Node.js 20 or newer and nothing else: it has no npm dependencies, so it also runs from a cron job on shared hosting or a CI pipeline.
 
 ## License
 
