@@ -24,6 +24,15 @@ test('keepDefaults=false keeps tracking parameters', () => {
   assert.equal(normalize('https://example.com/?utm_source=x&sid=9'), 'https://example.com/?utm_source=x');
 });
 
+test('stripping a parameter leaves the encoding of the others alone', () => {
+  const normalize = createNormalizer();
+  const clean = 'https://example.com/s?tag=a,b&q=hello%20world&x=1+2';
+  assert.equal(normalize(clean), clean);
+  assert.equal(normalize('https://example.com/s?utm_source=fb&tag=a,b&q=hello%20world&x=1+2&gclid=z'), clean);
+  assert.equal(normalize('https://example.com/s?utm%5Fsource=fb&page=2'), 'https://example.com/s?page=2', 'encoded names are matched too');
+  assert.equal(normalize('https://example.com/s?utm_source=fb'), 'https://example.com/s');
+});
+
 test('stripAllParams drops the query string', () => {
   const normalize = createNormalizer({ stripAllParams: true });
   assert.equal(normalize('https://example.com/a?page=2&x=1'), 'https://example.com/a');

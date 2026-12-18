@@ -29,6 +29,16 @@ export function paramMatcher(glob) {
   return new RegExp(`^${body}$`, 'i');
 }
 
+/** Decoded name of a raw "name=value" query pair. */
+function paramName(pair) {
+  const name = pair.split('=')[0].replace(/\+/g, ' ');
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+}
+
 /**
  * Builds a normaliser. Options:
  *   stripParams     globs of query parameters to remove (added to the defaults)
@@ -53,9 +63,12 @@ export function createNormalizer({ stripParams = [], keepDefaults = true, stripA
     if (stripAllParams) {
       url.search = '';
     } else if (url.search) {
-      for (const name of [...new Set(url.searchParams.keys())]) {
-        if (matchers.some((m) => m.test(name))) url.searchParams.delete(name);
-      }
+      // Filter the raw "name=value" pairs. URLSearchParams would re-encode
+      // the ones that stay ("a,b" -> "a%2Cb", "%20" -> "+"), so the same page
+      // with and without a tracking parameter would give two different URLs.
+      const pairs = url.search.slice(1).split('&');
+      const kept = pairs.filter((pair) => !matchers.some((m) => m.test(paramName(pair))));
+      if (kept.length !== pairs.length) url.search = kept.filter(Boolean).join('&');
       if (url.search === '?') url.search = '';
     }
     return url.href;
