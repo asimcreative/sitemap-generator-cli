@@ -89,6 +89,14 @@ test('/robots.txt is always allowed and rules match encoded paths', () => {
   assert.equal(robots.isAllowed(url('/other'), UA), false);
 });
 
+test('percent-encoding matches in upper and lower case', () => {
+  for (const rule of ['/caf%c3%a9', '/caf%C3%A9', '/caf\u00e9']) {
+    const robots = new RobotsTxt(`User-agent: *\nDisallow: ${rule}`);
+    assert.equal(robots.isAllowed('https://example.com/caf%C3%A9/menu', 'x'), false, rule);
+    assert.equal(robots.isAllowed('https://example.com/caf%c3%a9/menu', 'x'), false, rule);
+  }
+});
+
 test('crawlDelay comes from the matching group', () => {
   const robots = new RobotsTxt('User-agent: *\nCrawl-delay: 1.5\nDisallow: /x\n');
   assert.equal(robots.crawlDelay(UA), 1.5);

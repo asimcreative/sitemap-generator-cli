@@ -7,6 +7,8 @@
 // - The longest matching rule wins. On a tie, Allow wins.
 // - /robots.txt itself is always allowed.
 
+import { upperCaseEscapes } from './urls.js';
+
 const MAX_ROBOTS_BYTES = 512 * 1024;
 
 export function productToken(userAgent) {
@@ -29,9 +31,10 @@ function compilePattern(path) {
 }
 
 // Percent-encode characters that a server would see encoded, so a rule
-// written as "/caf\u00e9" matches the request path "/caf%C3%A9".
+// written as "/caf\u00e9" matches the request path "/caf%C3%A9". A rule
+// written as "/caf%c3%a9" matches it too.
 function encodePath(path) {
-  return path.replace(/[^\x21-\x7e]/g, (ch) => encodeURIComponent(ch));
+  return upperCaseEscapes(path.replace(/[^\x21-\x7e]/g, (ch) => encodeURIComponent(ch)));
 }
 
 export function parseRobots(text) {

@@ -33,6 +33,13 @@ test('stripping a parameter leaves the encoding of the others alone', () => {
   assert.equal(normalize('https://example.com/s?utm_source=fb'), 'https://example.com/s');
 });
 
+test('percent-encoded bytes are upper-cased, so one page gives one URL', () => {
+  const n = createNormalizer();
+  const expected = 'https://example.com/%D8%A7%D8%B1%D8%AF%D9%88/?q=%C3%A9';
+  assert.equal(n('https://example.com/\u0627\u0631\u062f\u0648/?q=\u00e9'), expected);
+  assert.equal(n('https://example.com/%d8%a7%d8%b1%d8%af%d9%88/?q=%c3%a9'), expected);
+});
+
 test('stripAllParams drops the query string', () => {
   const normalize = createNormalizer({ stripAllParams: true });
   assert.equal(normalize('https://example.com/a?page=2&x=1'), 'https://example.com/a');
