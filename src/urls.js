@@ -29,6 +29,15 @@ export function paramMatcher(glob) {
   return new RegExp(`^${body}$`, 'i');
 }
 
+/**
+ * Upper-cases the hex digits of percent-encoded bytes. "%d8%a7" and "%D8%A7"
+ * are the same URL (RFC 3986, section 6.2.2.1): WordPress writes the first,
+ * and new URL() writes the second for a link with raw letters.
+ */
+export function upperCaseEscapes(url) {
+  return url.replace(/%[0-9a-f]{2}/gi, (escape) => escape.toUpperCase());
+}
+
 /** Decoded name of a raw "name=value" query pair. */
 function paramName(pair) {
   const name = pair.split('=')[0].replace(/\+/g, ' ');
@@ -71,7 +80,7 @@ export function createNormalizer({ stripParams = [], keepDefaults = true, stripA
       if (kept.length !== pairs.length) url.search = kept.filter(Boolean).join('&');
       if (url.search === '?') url.search = '';
     }
-    return url.href;
+    return upperCaseEscapes(url.href);
   };
 }
 
