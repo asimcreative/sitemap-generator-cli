@@ -87,6 +87,30 @@ test('explains every excluded URL', async () => {
   assert.equal(site.requests('/only-from-nofollow').length, 0, 'nofollow pages are not followed');
 });
 
+test('--exclude also applies to the target of a redirect', async () => {
+  const shop = await startServer(() => ({
+    '/robots.txt': { status: 404 },
+    '/': { body: page('<a href="/account">My account</a><a href="/shop">Shop</a>') },
+    '/account': { status: 302, headers: { location: '/login?next=/account' } },
+    '/login': { body: page('<a href="/lost-password">Lost password</a>') },
+    '/lost-password': { body: page('<p>reset</p>') },
+    '/shop': { body: page('<p>shop</p>') },
+  }));
+  try {
+    const crawled = await crawlSite({ url: shop.base, ...fast, exclude: ['/login'] });
+    assert.deepEqual(crawled.entries.map((e) => e.loc), [`${shop.base}/`, `${shop.base}/shop`]);
+    assert.deepEqual(crawled.excluded, [
+      { url: `${shop.base}/account`, reason: `redirects to ${shop.base}/login?next=/account` },
+      { url: `${shop.base}/login?next=/account`, reason: 'matches --exclude' },
+    ]);
+
+    const verified = await verifyUrls([`${shop.base}/account`, `${shop.base}/shop`], { ...fast, exclude: ['/login'] });
+    assert.deepEqual(verified.entries.map((e) => e.loc), [`${shop.base}/shop`]);
+  } finally {
+    await shop.close();
+  }
+});
+
 test('lastmod comes from Last-Modified when asked', async () => {
   const without = await crawlSite({ url: site.base, ...fast, maxDepth: 1 });
   assert.equal(without.entries.find((e) => e.loc.endsWith('/about')).lastmod, null);

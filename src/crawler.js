@@ -123,6 +123,8 @@ async function run({ seeds, followLinks, options }) {
       skip(url, `redirects to ${finalUrl}`);
       if (!origins.has(originOf(finalUrl))) return undefined;
       if (seen.has(finalUrl)) return undefined;
+      // The start URL itself is crawled whatever --exclude says, so its target is too.
+      if (!(followLinks && depth === 0) && exclude.some((re) => re.test(finalUrl))) return skip(finalUrl, 'matches --exclude');
       seen.add(finalUrl);
       if (!(await allowed(finalUrl))) return skip(finalUrl, 'blocked by robots.txt');
     }
