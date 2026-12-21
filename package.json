@@ -1,6 +1,6 @@
 {
   "name": "@asimcreative/sitemap-generator-cli",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Zero-dependency CLI that crawls a website and builds a valid sitemap.xml (and sitemap index past 50,000 URLs or 50 MB), honouring canonical tags, noindex, robots.txt and query-parameter rules. Also builds from a URL list and validates existing sitemaps.",
   "type": "module",
   "bin": {
