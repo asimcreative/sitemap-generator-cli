@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - Removing a tracking parameter (`utm_*`, `gclid`, ...) re-encoded the rest of the query string (`tag=a,b` became `tag=a%2Cb`, `%20` became `+`), so the same page linked with and without a tracking parameter ended up in the sitemap twice under two different URLs. The remaining parameters are now kept exactly as written.
+- `--exclude` was not applied to the target of a redirect. With `--exclude /login`, a link to `/account` that redirects to `/login` still put the login page in the sitemap and crawled its links. Such targets are now left out, in a crawl and with `--verify`.
 
 ## 1.0.1 - 2026-12-16
 
