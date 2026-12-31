@@ -8,7 +8,8 @@
   },
   "main": "src/index.js",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
   },
   "files": [
     "bin/",
@@ -24,6 +25,9 @@
   "engines": {
     "node": ">=20"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
     "sitemap",
     "sitemap.xml",
@@ -36,7 +40,10 @@
     "noindex",
     "cli"
   ],
-  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "author": {
+    "name": "Muhammad Asim Saleem",
+    "url": "https://www.asimsaleem.dev"
+  },
   "license": "MIT",
   "homepage": "https://github.com/asimcreative/sitemap-generator-cli#readme",
   "repository": {
