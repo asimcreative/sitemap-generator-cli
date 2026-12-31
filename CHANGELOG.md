@@ -11,6 +11,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## 1.0.2 - 2026-12-21
 
+Published to npm as `@asimcreative/sitemap-generator-cli`.
+
 ### Fixed
 
 - Removing a tracking parameter (`utm_*`, `gclid`, ...) re-encoded the rest of the query string (`tag=a,b` became `tag=a%2Cb`, `%20` became `+`), so the same page linked with and without a tracking parameter ended up in the sitemap twice under two different URLs. The remaining parameters are now kept exactly as written.

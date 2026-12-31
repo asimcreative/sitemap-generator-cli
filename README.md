@@ -3,13 +3,14 @@
 sitemap-generator-cli is a free, open-source command-line sitemap generator for developers and site owners that crawls a website and writes a clean, valid `sitemap.xml` listing only the pages search engines should index: canonical, indexable, allowed by robots.txt and without tracking parameters. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
 ```bash
-npx github:asimcreative/sitemap-generator-cli https://example.com
+npx @asimcreative/sitemap-generator-cli https://example.com
 ```
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![CI](https://github.com/asimcreative/sitemap-generator-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/sitemap-generator-cli/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@asimcreative/sitemap-generator-cli.svg)](https://www.npmjs.com/package/@asimcreative/sitemap-generator-cli)
 
 It splits the output into a sitemap index past 50,000 URLs or 50 MB, and validates every file it writes. It can also check an existing sitemap.
 
@@ -76,18 +77,18 @@ This tool crawls the site like a search engine would and only lists what a searc
 
 ## Install
 
-The package name is `@asimcreative/sitemap-generator-cli`; the command it installs is `sitemap-generator-cli`. It is not on the npm registry yet, so npm installs it straight from GitHub. This project is unrelated to the older `sitemap-generator-cli` package on npm: `npm install sitemap-generator-cli` gets that other project, not this one.
+The package name is `@asimcreative/sitemap-generator-cli`; the command it installs is `sitemap-generator-cli`. This project is unrelated to the older `sitemap-generator-cli` package on npm: `npm install sitemap-generator-cli` gets that other project, not this one.
 
 Run it once without installing:
 
 ```bash
-npx github:asimcreative/sitemap-generator-cli https://example.com
+npx @asimcreative/sitemap-generator-cli https://example.com
 ```
 
 Install the command globally:
 
 ```bash
-npm install -g github:asimcreative/sitemap-generator-cli
+npm install -g @asimcreative/sitemap-generator-cli
 sitemap-generator-cli https://example.com
 ```
 
@@ -245,7 +246,7 @@ Google ignores `<changefreq>` and `<priority>`, and only trusts `<lastmod>` when
 
 ```cron
 # Every night at 02:30, rebuild the sitemap in the web root. Errors are mailed by cron.
-30 2 * * *  cd /home/user && npx -y github:asimcreative/sitemap-generator-cli https://example.com --lastmod -o public_html/sitemap.xml > /dev/null
+30 2 * * *  cd /home/user && npx -y @asimcreative/sitemap-generator-cli https://example.com --lastmod -o public_html/sitemap.xml > /dev/null
 ```
 
 Writing to a temporary file first and moving it into place avoids serving a half-written file if the crawl is interrupted:
@@ -260,7 +261,7 @@ GitHub Actions step:
 
 ```yaml
 - name: Rebuild sitemap
-  run: npx -y github:asimcreative/sitemap-generator-cli https://example.com --lastmod -o public/sitemap.xml --json > sitemap-report.json
+  run: npx -y @asimcreative/sitemap-generator-cli https://example.com --lastmod -o public/sitemap.xml --json > sitemap-report.json
 ```
 
 GitLab CI job that also checks the live sitemap:
@@ -269,8 +270,8 @@ GitLab CI job that also checks the live sitemap:
 sitemap:
   image: node:22-alpine
   script:
-    - npx -y github:asimcreative/sitemap-generator-cli "$SITE_URL" -o public/sitemap.xml
-    - npx -y github:asimcreative/sitemap-generator-cli validate "$SITE_URL/sitemap.xml"
+    - npx -y @asimcreative/sitemap-generator-cli "$SITE_URL" -o public/sitemap.xml
+    - npx -y @asimcreative/sitemap-generator-cli validate "$SITE_URL/sitemap.xml"
   artifacts:
     paths: [public/sitemap.xml]
 ```
@@ -296,7 +297,7 @@ Staging sites often block everything in robots.txt, so `--ignore-robots` is need
 
 ### Use it as a library
 
-Install it into your project with `npm install github:asimcreative/sitemap-generator-cli`, then:
+Install it into your project with `npm install @asimcreative/sitemap-generator-cli`, then:
 
 ```js
 import { crawlSite, buildSitemaps, validateSitemap } from '@asimcreative/sitemap-generator-cli';
