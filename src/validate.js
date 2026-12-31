@@ -7,15 +7,21 @@ import { SITEMAP_NS, MAX_URLS, MAX_BYTES, MAX_LOC_LENGTH, CHANGEFREQS } from './
 const W3C_DATETIME = /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d))?)?)?$/;
 const ENTITY = /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/;
 
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+// The characters XML 1.0 allows in a document, also as a character reference.
+const isXmlChar = (c) => c === 0x9 || c === 0xa || c === 0xd || (c >= 0x20 && c <= 0xd7ff) || (c >= 0xe000 && c <= 0xfffd) || (c >= 0x10000 && c <= 0x10ffff);
+
+const codePoint = (ref) => (ref[1] === 'x' ? parseInt(ref.slice(2), 16) : parseInt(ref.slice(1), 10));
+
+// One pass, so "&#38;lt;" stays the text "&lt;". Invalid references are kept
+// as written; parseXml reports them.
 function decode(text) {
-  return text
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, '&');
+  return text.replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, (match, ref) => {
+    if (ref[0] !== '#') return NAMED[ref];
+    const code = codePoint(ref);
+    return isXmlChar(code) ? String.fromCodePoint(code) : match;
+  });
 }
 
 function lineAt(xml, index, cache) {
@@ -71,6 +77,9 @@ export function parseXml(xml) {
       }
     } else if (m[6] !== undefined) {
       if (ENTITY.test(m[6])) errors.push({ line: line(), message: 'Unescaped "&" (use &amp;)' });
+      for (const [reference, ref] of m[6].matchAll(/&(#x[0-9a-fA-F]+|#\d+);/g)) {
+        if (!isXmlChar(codePoint(ref))) errors.push({ line: line(), message: `Invalid character reference: ${reference}` });
+      }
       if (top !== doc) top.text = (top.text || '') + m[6];
       else if (m[6].trim()) errors.push({ line: line(), message: 'Text outside the root element' });
     } else if (m[7]) {
