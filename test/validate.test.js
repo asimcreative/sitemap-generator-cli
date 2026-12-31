@@ -29,6 +29,20 @@ test('reports unescaped ampersands and broken nesting with line numbers', () => 
   assert.ok(messages(r).some((m) => m.includes('Closing tag </url> does not match <loc>')));
 });
 
+test('reports character references that XML does not allow instead of crashing', () => {
+  const r = validateSitemap(wrap('<url><loc>https://example.com/&#x110000;</loc></url>\n<url><loc>https://example.com/&#1;</loc></url>'));
+  assert.equal(r.valid, false);
+  assert.deepEqual(r.errors, [
+    { line: 3, message: 'Invalid character reference: &#x110000;' },
+    { line: 4, message: 'Invalid character reference: &#1;' },
+  ]);
+});
+
+test('decodes each entity once', () => {
+  const r = validateSitemap(wrap('<url><loc>https://example.com/?q=&#38;lt;</loc></url>\n<url><loc>https://example.com/?q=&#x3C;</loc></url>'));
+  assert.deepEqual(r.warnings, []);
+});
+
 test('checks namespace, root element and encoding', () => {
   assert.match(messages(validateSitemap('<?xml version="1.0"?><urlset><url><loc>https://e.com/</loc></url></urlset>'))[0], /xmlns=/);
   assert.match(messages(validateSitemap(`<?xml version="1.0"?><feed xmlns="${NS}"/>`))[0], /Root element must be <urlset> or <sitemapindex>/);

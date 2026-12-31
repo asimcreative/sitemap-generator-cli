@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- `validate` crashed with `RangeError: Invalid code point` on a character reference above U+10FFFF, such as `&#x110000;`, and accepted references to characters XML does not allow, such as `&#1;`. Both are now reported as errors with their line number.
+- `validate` decoded some entities twice (`&#38;lt;` was read as `<` instead of `&lt;`), which could report two different URLs as duplicates.
+
 ## 1.0.2 - 2026-12-21
 
 ### Fixed
