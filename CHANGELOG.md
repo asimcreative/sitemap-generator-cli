@@ -2,7 +2,9 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.0.3 - 2026-12-31
+
+Published to npm as `@asimcreative/sitemap-generator-cli`.
 
 ### Fixed
 
@@ -10,8 +12,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - `validate` decoded some entities twice (`&#38;lt;` was read as `<` instead of `&lt;`), which could report two different URLs as duplicates.
 
 ## 1.0.2 - 2026-12-21
-
-Published to npm as `@asimcreative/sitemap-generator-cli`.
 
 ### Fixed
 
